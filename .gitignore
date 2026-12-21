@@ -221,3 +221,24 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- ecommerce-risk-intelligence ---
+# Lo nuestro en .claude/ (contexto, notas, scripts) no sube, salvo las skills.
+.claude/*
+!.claude/skills/
+
+# Datos originales y procesados: viven fuera de GitHub. Solo suben las muestras.
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Credenciales de Kaggle y GCP.
+kaggle.json
+service-account*.json
+
+# Terraform: el codigo (.tf y .terraform.lock.hcl) si sube; el estado y los plugins no.
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
