@@ -1,0 +1,71 @@
+name: terraform
+
+on:
+  pull_request:
+    paths: ["infra/**", ".github/workflows/terraform.yml"]
+  push:
+    branches: [main]
+    paths: ["infra/**", ".github/workflows/terraform.yml"]
+
+permissions:
+  contents: read
+  id-token: write # WIF necesita el token OIDC de GitHub
+
+defaults:
+  run:
+    working-directory: infra
+
+jobs:
+  formato:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.15.8
+      - run: terraform fmt -check
+
+  validar:
+    needs: formato
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.15.8
+      - run: terraform init -backend=false -input=false # validar solo necesita el provider, no el estado
+      - run: terraform validate
+
+  plan:
+    needs: validar
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/774458870952/locations/global/workloadIdentityPools/github/providers/github-repo
+          service_account: github-terraform@portfolio-datasets-517504.iam.gserviceaccount.com
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.15.8
+          cli_config_credentials_token: ${{ secrets.TF_API_TOKEN }}
+      - run: terraform init -input=false
+      - run: terraform plan -input=false
+
+  apply:
+    needs: validar
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/774458870952/locations/global/workloadIdentityPools/github/providers/github-repo
+          service_account: github-terraform@portfolio-datasets-517504.iam.gserviceaccount.com
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.15.8
+          cli_config_credentials_token: ${{ secrets.TF_API_TOKEN }}
+      - run: terraform init -input=false
+      - run: terraform apply -auto-approve -input=false
