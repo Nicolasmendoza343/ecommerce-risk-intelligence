@@ -4,7 +4,7 @@ provider "google" {
 
 resource "google_bigquery_dataset" "capa" {
   for_each    = var.capas
-  dataset_id  = each.key
+  dataset_id  = "ecommerce_risk_intelligence_${each.key}"
   description = each.value
   location    = var.location
 
