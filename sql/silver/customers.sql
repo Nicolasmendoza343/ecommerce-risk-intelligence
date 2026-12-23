@@ -1,9 +1,9 @@
 CREATE OR REPLACE TABLE `portfolio-datasets-517504.ecommerce_risk_intelligence_silver.customers` (
-  customer_id STRING OPTIONS(description="Cliente de un pedido; se une con orders.customer_id. Hay uno por pedido."),
-  customer_unique_id STRING OPTIONS(description="Identificador de la persona: se repite cuando la misma persona compró varias veces."),
-  customer_zip_code_prefix STRING OPTIONS(description="Primeros 5 dígitos del código postal del cliente. Texto, para conservar los ceros a la izquierda; se une con geolocation."),
-  customer_city STRING OPTIONS(description="Ciudad del cliente."),
-  customer_state STRING OPTIONS(description="Estado de Brasil del cliente, en sigla de 2 letras (por ejemplo SP).")
+  customer_id STRING OPTIONS(description="Llave hacia el dataset de pedidos. Cada pedido tiene un customer_id único."),
+  customer_unique_id STRING OPTIONS(description="Identificador único de un cliente."),
+  customer_zip_code_prefix STRING OPTIONS(description="Primeros cinco dígitos del código postal del cliente."),
+  customer_city STRING OPTIONS(description="Nombre de la ciudad del cliente."),
+  customer_state STRING OPTIONS(description="Estado del cliente.")
 )
 OPTIONS(
   description="Una fila por customer_id, es decir, por pedido; customer_unique_id identifica a la persona. Fuente: raw.customers.",

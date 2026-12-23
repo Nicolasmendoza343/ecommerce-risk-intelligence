@@ -1,9 +1,9 @@
 CREATE OR REPLACE TABLE `portfolio-datasets-517504.ecommerce_risk_intelligence_silver.payments` (
-  order_id STRING OPTIONS(description="Pedido pagado; se une con orders."),
-  payment_sequential INT64 OPTIONS(description="Número del pago dentro del pedido: un pedido puede pagarse con varios medios."),
-  payment_type STRING OPTIONS(description="Medio de pago (por ejemplo credit_card o boleto)."),
-  payment_installments INT64 OPTIONS(description="Número de cuotas del pago."),
-  payment_value NUMERIC OPTIONS(description="Valor del pago en reales (BRL).")
+  order_id STRING OPTIONS(description="Identificador único de un pedido."),
+  payment_sequential INT64 OPTIONS(description="Un cliente puede pagar un pedido con más de un medio de pago. Si lo hace, se crea una secuencia para registrar todos los pagos."),
+  payment_type STRING OPTIONS(description="Medio de pago elegido por el cliente."),
+  payment_installments INT64 OPTIONS(description="Número de cuotas elegido por el cliente."),
+  payment_value NUMERIC OPTIONS(description="Valor de la transacción.")
 )
 OPTIONS(
   description="Una fila por pago de un pedido; la llave es (order_id, payment_sequential). Fuente: raw.payments.",
