@@ -14,7 +14,8 @@ resource "google_bigquery_dataset" "capa" {
     fuente   = "olist"
   }
 
-  # Sin facturacion, BigQuery vence las tablas a los 60 dias.
-  # Declararlo evita que cada plan quiera quitar ese vencimiento.
-  default_table_expiration_ms = 5184000000
+  # Sin facturacion, BigQuery vence las tablas y las particiones a los 60 dias.
+  # Declararlos evita que cada plan quiera quitar esos vencimientos.
+  default_table_expiration_ms     = 5184000000
+  default_partition_expiration_ms = 5184000000
 }
