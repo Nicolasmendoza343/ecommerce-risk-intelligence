@@ -1,0 +1,94 @@
+name: pipeline
+
+# PR: compilar y ensayo, sin escribir en BigQuery.
+# main, dia 1 de cada mes y boton Run workflow: ademas carga raw, crea silver y verifica.
+on:
+  pull_request:
+    paths: ["src/**", "sql/**", "ci/**", "requirements.txt", ".github/workflows/pipeline.yml"]
+  push:
+    branches: [main]
+    paths: ["src/**", "sql/**", "ci/**", "requirements.txt", ".github/workflows/pipeline.yml"]
+  schedule:
+    - cron: "0 6 1 * *" # dia 1 de cada mes; el sandbox vence las tablas a los 60 dias
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # WIF necesita el token OIDC de GitHub
+
+# dos corridas sobre la misma rama esperan su turno en vez de cargar a la vez
+concurrency:
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  WIF_PROVIDER: projects/774458870952/locations/global/workloadIdentityPools/github/providers/github-repo
+  SERVICE_ACCOUNT: github-terraform@portfolio-datasets-517504.iam.gserviceaccount.com
+
+jobs:
+  compilar: # instala y revisa la sintaxis de src/ y ci/
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.10", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: python -m compileall -q src ci
+
+  ensayo: # dry run de los SQL; corre tambien en el PR
+    needs: compilar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.10", cache: pip }
+      - run: pip install -r requirements.txt
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.SERVICE_ACCOUNT }}
+      - run: python src/transform/run_sql.py --dry-run
+
+  raw: # solo fuera del PR
+    needs: ensayo
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.10", cache: pip }
+      - run: pip install -r requirements.txt
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.SERVICE_ACCOUNT }}
+      - run: python src/ingestion/load_raw.py
+
+  silver:
+    needs: raw
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.10", cache: pip }
+      - run: pip install -r requirements.txt
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.SERVICE_ACCOUNT }}
+      - run: python src/transform/run_sql.py
+
+  verificar:
+    needs: silver
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.10", cache: pip }
+      - run: pip install -r requirements.txt
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.SERVICE_ACCOUNT }}
+      - run: python ci/verify.py
