@@ -1,0 +1,99 @@
+{
+  "orders": {
+    "description": "Una fila por pedido de Olist (2016 a 2018), tal como llega en olist_orders_dataset.csv. Todas las columnas son texto.",
+    "columns": {
+      "order_id": "Identificador único del pedido.",
+      "customer_id": "Cliente del pedido; se une con customers.customer_id. Cada pedido tiene su propio customer_id.",
+      "order_status": "Estado del pedido en la fecha de corte del dataset (por ejemplo delivered o canceled).",
+      "order_purchase_timestamp": "Fecha y hora de la compra, hora local de Brasil, como texto AAAA-MM-DD HH:MM:SS.",
+      "order_approved_at": "Fecha y hora en que se aprobó el pago, como texto AAAA-MM-DD HH:MM:SS. Vacía si nunca se aprobó.",
+      "order_delivered_carrier_date": "Fecha y hora en que el vendedor entregó el pedido a la transportadora, como texto AAAA-MM-DD HH:MM:SS. Vacía si no se despachó.",
+      "order_delivered_customer_date": "Fecha y hora real de entrega al cliente, como texto AAAA-MM-DD HH:MM:SS. Vacía si no se entregó.",
+      "order_estimated_delivery_date": "Fecha de entrega prometida al cliente en el momento de la compra, como texto AAAA-MM-DD HH:MM:SS."
+    }
+  },
+  "customers": {
+    "description": "Una fila por customer_id, es decir, por pedido, tal como llega en olist_customers_dataset.csv. Todas las columnas son texto.",
+    "columns": {
+      "customer_id": "Cliente de un pedido; se une con orders.customer_id. Hay uno por pedido.",
+      "customer_unique_id": "Identificador de la persona: se repite cuando la misma persona compró varias veces.",
+      "customer_zip_code_prefix": "Primeros 5 dígitos del código postal del cliente, con los ceros a la izquierda; se une con geolocation.",
+      "customer_city": "Ciudad del cliente.",
+      "customer_state": "Estado de Brasil del cliente, en sigla de 2 letras (por ejemplo SP)."
+    }
+  },
+  "order_items": {
+    "description": "Una fila por artículo de un pedido, tal como llega en olist_order_items_dataset.csv; la llave es (order_id, order_item_id). Todas las columnas son texto.",
+    "columns": {
+      "order_id": "Pedido al que pertenece el artículo; se une con orders.",
+      "order_item_id": "Número del artículo dentro del pedido: 1, 2, 3…",
+      "product_id": "Producto vendido; se une con products.",
+      "seller_id": "Vendedor del artículo; se une con sellers.",
+      "shipping_limit_date": "Fecha límite para que el vendedor entregue el artículo a la transportadora, como texto AAAA-MM-DD HH:MM:SS.",
+      "price": "Precio del artículo en reales (BRL), con punto decimal.",
+      "freight_value": "Flete del artículo en reales (BRL), con punto decimal. Si el pedido tiene varios artículos, el flete se reparte entre ellos."
+    }
+  },
+  "products": {
+    "description": "Una fila por producto, tal como llega en olist_products_dataset.csv. Todas las columnas son texto; los nombres con lenght vienen así de la fuente.",
+    "columns": {
+      "product_id": "Identificador único del producto.",
+      "product_category_name": "Categoría del producto en portugués; se une con category_translation.",
+      "product_name_lenght": "Número de caracteres del nombre del producto en la publicación.",
+      "product_description_lenght": "Número de caracteres de la descripción del producto en la publicación.",
+      "product_photos_qty": "Número de fotos publicadas del producto.",
+      "product_weight_g": "Peso del producto en gramos.",
+      "product_length_cm": "Largo del producto en centímetros.",
+      "product_height_cm": "Alto del producto en centímetros.",
+      "product_width_cm": "Ancho del producto en centímetros."
+    }
+  },
+  "sellers": {
+    "description": "Una fila por vendedor, tal como llega en olist_sellers_dataset.csv. Todas las columnas son texto.",
+    "columns": {
+      "seller_id": "Identificador único del vendedor.",
+      "seller_zip_code_prefix": "Primeros 5 dígitos del código postal del vendedor, con los ceros a la izquierda; se une con geolocation.",
+      "seller_city": "Ciudad del vendedor.",
+      "seller_state": "Estado de Brasil del vendedor, en sigla de 2 letras (por ejemplo SP)."
+    }
+  },
+  "payments": {
+    "description": "Una fila por pago de un pedido, tal como llega en olist_order_payments_dataset.csv; la llave es (order_id, payment_sequential). Todas las columnas son texto.",
+    "columns": {
+      "order_id": "Pedido pagado; se une con orders.",
+      "payment_sequential": "Número del pago dentro del pedido: un pedido puede pagarse con varios medios.",
+      "payment_type": "Medio de pago (por ejemplo credit_card o boleto).",
+      "payment_installments": "Número de cuotas del pago.",
+      "payment_value": "Valor del pago en reales (BRL), con punto decimal."
+    }
+  },
+  "reviews": {
+    "description": "Una fila por reseña de un pedido, tal como llega en olist_order_reviews_dataset.csv. El cliente la escribe después de recibir el pedido. Todas las columnas son texto.",
+    "columns": {
+      "review_id": "Identificador de la reseña.",
+      "order_id": "Pedido reseñado; se une con orders.",
+      "review_score": "Calificación del cliente, de 1 a 5.",
+      "review_comment_title": "Título del comentario, en portugués. Vacío si el cliente no lo escribió.",
+      "review_comment_message": "Texto del comentario, en portugués. Vacío si el cliente no lo escribió.",
+      "review_creation_date": "Fecha en que se le envió la encuesta al cliente, como texto AAAA-MM-DD HH:MM:SS.",
+      "review_answer_timestamp": "Fecha y hora en que el cliente respondió la encuesta, como texto AAAA-MM-DD HH:MM:SS."
+    }
+  },
+  "geolocation": {
+    "description": "Una fila por punto geográfico de un prefijo postal, tal como llega en olist_geolocation_dataset.csv. Todas las columnas son texto.",
+    "columns": {
+      "geolocation_zip_code_prefix": "Primeros 5 dígitos del código postal; se une con customers y sellers. Un prefijo tiene muchos puntos.",
+      "geolocation_lat": "Latitud del punto, con punto decimal.",
+      "geolocation_lng": "Longitud del punto, con punto decimal.",
+      "geolocation_city": "Ciudad del punto.",
+      "geolocation_state": "Estado de Brasil del punto, en sigla de 2 letras."
+    }
+  },
+  "category_translation": {
+    "description": "Una fila por categoría de producto con su traducción al inglés, tal como llega en product_category_name_translation.csv. Todas las columnas son texto.",
+    "columns": {
+      "product_category_name": "Categoría del producto en portugués; se une con products.",
+      "product_category_name_english": "Categoría del producto en inglés."
+    }
+  }
+}

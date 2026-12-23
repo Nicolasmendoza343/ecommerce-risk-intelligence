@@ -8,6 +8,12 @@ resource "google_bigquery_dataset" "capa" {
   description = each.value
   location    = var.location
 
+  labels = {
+    proyecto = "ecommerce-risk-intelligence"
+    capa     = each.key
+    fuente   = "olist"
+  }
+
   # Sin facturacion, BigQuery vence las tablas a los 60 dias.
   # Declararlo evita que cada plan quiera quitar ese vencimiento.
   default_table_expiration_ms = 5184000000
