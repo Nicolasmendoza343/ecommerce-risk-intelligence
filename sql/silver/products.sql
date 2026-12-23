@@ -1,14 +1,14 @@
 CREATE OR REPLACE TABLE `portfolio-datasets-517504.ecommerce_risk_intelligence_silver.products` (
   product_id STRING OPTIONS(description="Identificador único del producto."),
-  product_category_name STRING OPTIONS(description="Categoría del producto en portugués."),
-  product_category_name_english STRING OPTIONS(description="Categoría del producto en inglés, según category_translation. Vacía si la categoría no tiene traducción."),
-  product_name_length INT64 OPTIONS(description="Número de caracteres del nombre del producto en la publicación."),
-  product_description_length INT64 OPTIONS(description="Número de caracteres de la descripción del producto en la publicación."),
+  product_category_name STRING OPTIONS(description="Categoría raíz del producto, en portugués."),
+  product_category_name_english STRING OPTIONS(description="Nombre de la categoría en inglés."),
+  product_name_length INT64 OPTIONS(description="Número de caracteres extraídos del nombre del producto."),
+  product_description_length INT64 OPTIONS(description="Número de caracteres extraídos de la descripción del producto."),
   product_photos_qty INT64 OPTIONS(description="Número de fotos publicadas del producto."),
-  product_weight_g INT64 OPTIONS(description="Peso del producto en gramos."),
-  product_length_cm INT64 OPTIONS(description="Largo del producto en centímetros."),
-  product_height_cm INT64 OPTIONS(description="Alto del producto en centímetros."),
-  product_width_cm INT64 OPTIONS(description="Ancho del producto en centímetros.")
+  product_weight_g INT64 OPTIONS(description="Peso del producto medido en gramos."),
+  product_length_cm INT64 OPTIONS(description="Largo del producto medido en centímetros."),
+  product_height_cm INT64 OPTIONS(description="Alto del producto medido en centímetros."),
+  product_width_cm INT64 OPTIONS(description="Ancho del producto medido en centímetros.")
 )
 OPTIONS(
   description="Una fila por producto, con la categoría traducida al inglés y las medidas como enteros. Fuente: raw.products y raw.category_translation.",
