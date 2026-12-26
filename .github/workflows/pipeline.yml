@@ -1,7 +1,7 @@
 name: pipeline
 
 # PR: compilar y ensayo, sin escribir en BigQuery.
-# main, dia 1 de cada mes y boton Run workflow: ademas carga raw, crea silver y verifica.
+# main, dia 1 de cada mes y boton Run workflow: ademas carga raw, crea silver y gold y verifica.
 on:
   pull_request:
     paths: ["src/**", "sql/**", "ci/**", "requirements.txt", ".github/workflows/pipeline.yml"]
@@ -77,10 +77,24 @@ jobs:
         with:
           workload_identity_provider: ${{ env.WIF_PROVIDER }}
           service_account: ${{ env.SERVICE_ACCOUNT }}
-      - run: python src/transform/run_sql.py
+      - run: python src/transform/run_sql.py silver
+
+  gold:
+    needs: silver
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.10", cache: pip }
+      - run: pip install -r requirements.txt
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.SERVICE_ACCOUNT }}
+      - run: python src/transform/run_sql.py gold
 
   verificar:
-    needs: silver
+    needs: gold
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
