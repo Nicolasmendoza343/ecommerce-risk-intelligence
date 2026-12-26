@@ -9,10 +9,11 @@ from google.cloud import bigquery
 PROJECT = "portfolio-datasets-517504"
 ROOT = Path(__file__).resolve().parents[1]
 
-# raw: las tablas de raw_descriptions.json; silver: un .sql por tabla
+# raw: las tablas de raw_descriptions.json; silver y gold: un .sql por tabla
 expected = {
     "raw": json.loads((ROOT / "src/ingestion/raw_descriptions.json").read_text(encoding="utf-8")),
     "silver": [sql_file.stem for sql_file in (ROOT / "sql/silver").glob("*.sql")],
+    "gold": [sql_file.stem for sql_file in (ROOT / "sql/gold").glob("*.sql")],
 }
 
 dotenv.load_dotenv()
