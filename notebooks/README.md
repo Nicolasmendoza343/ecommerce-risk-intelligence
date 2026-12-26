@@ -30,8 +30,8 @@ modelo y se ajusta solo con los pedidos de entrenamiento, para que el modelo no 
 4. **Importación**: trae cada tabla silver a un DataFrame de pandas.
 5. **Análisis exploratorio**: revisa cada tabla por separado (vacíos, rangos y distribuciones) y
    define qué es llegar tarde: al menos un día después del día prometido.
-6. **Limpieza y tabla final**: arma una fila por pedido con la etiqueta y 15 variables, como el plazo
-   prometido, el peso, la distancia y la forma de pago.
+6. **Limpieza y tabla final**: arma la tabla de pedidos con la etiqueta y 16 variables, como el plazo
+   prometido, el peso, el volumen, la distancia y la forma de pago.
 7. **Modelado**: entrena una regresión logística, XGBoost y una red neuronal (en curso).
 8. **Evaluación**: compara los tres modelos con la matriz de confusión y sus métricas (en curso).
 9. **Conclusiones**: qué significa el resultado para el negocio (en curso).
