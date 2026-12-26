@@ -1,7 +1,8 @@
 name: pipeline
 
 # PR: compilar y ensayo, sin escribir en BigQuery.
-# main, dia 1 de cada mes y boton Run workflow: ademas carga raw, crea silver y gold y verifica.
+# merge a main: corre solo las capas que cambiaron y las que leen de ellas, y verifica.
+# dia 1 de cada mes y boton Run workflow: corre raw, silver y gold en secuencia y verifica.
 on:
   pull_request:
     paths: ["src/**", "sql/**", "ci/**", "requirements.txt", ".github/workflows/pipeline.yml"]
@@ -49,9 +50,29 @@ jobs:
           service_account: ${{ env.SERVICE_ACCOUNT }}
       - run: python src/transform/run_sql.py --dry-run
 
-  raw: # solo fuera del PR
-    needs: ensayo
-    if: github.event_name != 'pull_request'
+  cambios: # en un merge, que capas toco; cada capa arrastra a las que leen de ella
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    outputs:
+      raw: ${{ steps.filtro.outputs.todo == 'true' || steps.filtro.outputs.raw == 'true' }}
+      silver: ${{ steps.filtro.outputs.todo == 'true' || steps.filtro.outputs.raw == 'true' || steps.filtro.outputs.silver == 'true' }}
+      gold: ${{ steps.filtro.outputs.todo == 'true' || steps.filtro.outputs.raw == 'true' || steps.filtro.outputs.silver == 'true' || steps.filtro.outputs.gold == 'true' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v3
+        id: filtro
+        with:
+          filters: |
+            todo: [".github/workflows/pipeline.yml", "requirements.txt"]
+            raw: ["src/ingestion/**"]
+            silver: ["sql/silver/**", "src/transform/**"]
+            gold: ["sql/gold/**"]
+
+  # fuera del PR cada capa corre si el merge la toco, y el dia 1 o a mano siempre;
+  # !failure() deja seguir cuando la capa anterior se salto
+  raw:
+    needs: [ensayo, cambios]
+    if: ${{ !failure() && !cancelled() && github.event_name != 'pull_request' && (github.event_name != 'push' || needs.cambios.outputs.raw == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -66,7 +87,8 @@ jobs:
       - run: python src/ingestion/load_raw.py
 
   silver:
-    needs: raw
+    needs: [raw, cambios]
+    if: ${{ !failure() && !cancelled() && github.event_name != 'pull_request' && (github.event_name != 'push' || needs.cambios.outputs.silver == 'true') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -80,7 +102,8 @@ jobs:
       - run: python src/transform/run_sql.py silver
 
   gold:
-    needs: silver
+    needs: [silver, cambios]
+    if: ${{ !failure() && !cancelled() && github.event_name != 'pull_request' && (github.event_name != 'push' || needs.cambios.outputs.gold == 'true') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -93,8 +116,9 @@ jobs:
           service_account: ${{ env.SERVICE_ACCOUNT }}
       - run: python src/transform/run_sql.py gold
 
-  verificar:
+  verificar: # revisa todas las tablas, haya corrido la capa que haya corrido
     needs: gold
+    if: ${{ !failure() && !cancelled() && github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

@@ -4,7 +4,8 @@ Este proyecto intenta responder una pregunta sencilla: cuando alguien compra en 
 ¿podemos saber en ese mismo momento si su pedido va a llegar tarde?
 
 Trabajamos con los datos públicos de Olist, una tienda en línea de Brasil, con cerca de 99 mil
-pedidos entre 2016 y 2018. Es el proyecto del curso de Aprendizaje Automático de la CUN.
+pedidos entre 2016 y 2018. Empezó como el proyecto del curso de Aprendizaje Automático de la CUN y
+lo armamos como lo haríamos en un equipo de datos de verdad.
 
 ## Por qué importa
 
@@ -16,43 +17,54 @@ El modelo aprende solo de lo que se conoce cuando se hace la compra: qué se com
 desde dónde sale, hacia dónde va, qué plazo se prometió y cómo se pagó. Las fechas de despacho y de
 entrega no entran, porque ese día todavía no existen.
 
-## Cómo está armado
+## La arquitectura
 
 ![Arquitectura del proyecto](docs/arquitectura.png)
 
-1. GitHub Actions baja los 9 CSV de Olist desde Kaggle y los carga en BigQuery tal como llegan. Esa
-   es la capa raw.
-2. Con SQL los pasamos a tablas con sus tipos y nombres correctos (silver) y armamos la tabla del
-   dashboard (gold).
-3. El notebook lee silver, explora los datos, arma la tabla del modelo y entrena tres modelos: una
-   regresión logística, XGBoost y una red neuronal.
-4. Una app de Streamlit muestra el dashboard y, más adelante, deja probar los modelos con un pedido
-   nuevo.
+```
+             GitHub Actions (cada merge y el día 1 de cada mes)
+                     │
+Kaggle ──▶ raw ──▶ silver ──▶ gold ──▶ app de Streamlit
+ Olist    (texto)  (tipos)   (tabla      (dashboard y
+                     │       del tablero)  predicción)
+                     ▼                        ▲
+                  notebook ── modelos ────────┘
+              (análisis y entrenamiento)
+```
 
-Los datos no se guardan en este repositorio. Viven en BigQuery, y el pipeline los vuelve a construir
-cuando hace falta.
+Usamos la arquitectura por capas que es común en los equipos de datos. raw guarda los datos tal
+como llegan, silver los deja limpios y con sus tipos, y gold tiene tablas listas para una necesidad
+concreta. Así, si algo sale mal en una capa, se puede reconstruir desde la anterior sin volver a
+empezar.
 
-## Qué hay en cada carpeta
+## Las fases y dónde vive cada una
 
-| Carpeta | Qué tiene |
-|---|---|
-| `app/` | La app de Streamlit |
-| `notebooks/` | El notebook con el análisis y los modelos |
-| `sql/` | Las consultas que crean las tablas silver y gold |
-| `src/` | Los scripts que cargan los datos y corren el SQL |
-| `ci/` | La revisión que hace el pipeline al final |
-| `infra/` | Terraform para los datasets de BigQuery |
-| `.github/workflows/` | Los dos pipelines de GitHub Actions |
-| `docs/` | Los diagramas del proyecto |
+| Fase | Qué hace | Carpeta |
+|---|---|---|
+| Infraestructura | Crea los tres datasets de BigQuery, uno por capa | `infra/` |
+| Ingesta | Baja los 9 CSV de Kaggle y los carga en raw como texto | `src/ingestion/` |
+| Transformación | Convierte raw en silver y arma gold, todo en SQL | `sql/` y `src/transform/` |
+| Verificación | Revisa que cada tabla exista, tenga filas y esté documentada | `ci/` |
+| Orquestación | Corre las fases anteriores en orden y sin intervención humana | `.github/workflows/` |
+| Análisis y modelo | Explora los datos, arma la tabla del modelo y entrena | `notebooks/` |
+| Presentación | Muestra el dashboard y deja probar los modelos | `app/` |
+| Documentación | Diagramas de la arquitectura, del pipeline y del esquema | `docs/` |
 
-Cada carpeta tiene su propio README con más detalle.
+Cada carpeta tiene su propio README con la idea detrás y lo que hace cada parte del código.
 
 ## Cómo se trabaja
 
 Nada se crea a mano en la nube. Todo cambio entra por un pull request, y ahí el pipeline solo
-revisa. Cuando el cambio se fusiona a `main`, el pipeline hace el trabajo de verdad: carga,
-transforma y verifica. La app sigue la misma idea: está conectada a `main` en Streamlit Community
-Cloud, y cada merge la vuelve a publicar en el mismo enlace.
+revisa: compila el código y le pide a BigQuery que valide los SQL sin crear nada. Cuando el cambio
+se fusiona a `main`, el pipeline corre solo las capas que cambiaron y las que dependen de ellas, y
+al final lo verifica todo. El día 1 de cada mes vuelve a construir todas las capas en orden, porque
+el sandbox de BigQuery borra las tablas a los 60 días.
+
+La app sigue la misma idea: está conectada a `main` en Streamlit Community Cloud, y cada merge la
+vuelve a publicar en el mismo enlace.
+
+Los datos no se guardan en este repositorio. Viven en BigQuery y el pipeline los vuelve a construir
+cuando hace falta.
 
 ## En qué va
 

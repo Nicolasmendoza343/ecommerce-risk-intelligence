@@ -1,10 +1,31 @@
 # app
 
-La app de Streamlit del proyecto. Es lo que ve cualquier persona que abra el enlace: primero un
-dashboard con lo que encontramos en los datos y, más adelante, páginas para probar los modelos y ver
-cómo les fue.
+La app de Streamlit del proyecto. Es lo que ve cualquier persona que abra el enlace.
 
-Por ahora solo está `app.py` con una portada. Lo primero que se construye es el dashboard de inicio.
+## Dónde encaja
+
+```
+gold.tablero_pedidos ──▶ dashboard de inicio
+modelos del notebook ──▶ página de predicción
+```
+
+Es el final de la cadena: aquí se ve lo que salió de los datos y de los modelos.
+
+## La idea
+
+Un modelo que solo vive en un notebook no le sirve a nadie más. La app pone el resultado frente a la
+persona que lo va a usar: primero, un dashboard con cuántos pedidos llegan tarde, dónde y cuándo;
+después, un formulario donde uno inventa un pedido y los modelos dicen si va a llegar tarde.
+
+## Qué va a tener
+
+1. **Inicio**: el dashboard, con filtros por mes, estado y categoría, tarjetas con los números
+   principales, un mapa de Brasil por estado y gráficas por mes, distancia y categoría. Es lo primero
+   que se construye.
+2. **Predicción**: el formulario de un pedido nuevo y la respuesta de los tres modelos.
+3. **Evaluación**: cómo le fue a cada modelo, con sus métricas y su matriz de confusión.
+
+Por ahora solo está `app.py` con una portada.
 
 ## Cómo se publica
 
