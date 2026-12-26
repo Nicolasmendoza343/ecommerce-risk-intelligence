@@ -6,8 +6,13 @@ from google.cloud import bigquery
 
 PROJECT = "portfolio-datasets-517504"
 SQL_DIR = Path(__file__).resolve().parents[2] / "sql"
-LAYERS = ["silver", "gold"]  # gold lee de silver, así que va después
+# capas que llegan como argumento; sin ninguna corre las dos, y gold va después porque lee de silver
+LAYERS = [arg for arg in sys.argv[1:] if not arg.startswith("--")] or ["silver", "gold"]
 DRY_RUN = "--dry-run" in sys.argv  # BigQuery valida cada consulta sin crear la tabla
+
+for layer in LAYERS:
+    if not (SQL_DIR / layer).is_dir():
+        sys.exit(f"capa desconocida: {layer}")
 
 dotenv.load_dotenv()
 client = bigquery.Client(project=PROJECT)
