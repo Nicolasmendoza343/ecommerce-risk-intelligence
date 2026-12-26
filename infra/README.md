@@ -22,6 +22,9 @@ con aplicar Terraform y correr el pipeline.
 - `main.tf` crea un dataset por capa (`ecommerce_risk_intelligence_raw`, `_silver` y `_gold`) con su
   descripción y sus etiquetas. Usamos el sandbox gratis de BigQuery, que borra las tablas a los 60
   días, así que los datasets declaran ese vencimiento; si no, cada plan querría quitarlo.
+- `app.tf` crea la cuenta de servicio `streamlit-app`, la identidad con la que la app pública lee
+  BigQuery. Solo puede leer el dataset gold y correr consultas; no ve raw ni silver ni puede escribir.
+  Su llave no la crea Terraform: se crea una vez y se guarda en los Secrets de Streamlit Cloud.
 - `variables.tf` tiene el proyecto, la ubicación y las capas con su descripción.
 - `versions.tf` fija la versión del provider de Google y dice que el estado de Terraform se guarda en
   HCP Terraform, no en este repositorio.
