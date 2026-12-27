@@ -48,9 +48,65 @@ Compras del 3 de octubre de 2016 al 31 de mayo de 2018 del
 pedidos, 7.5 % tarde. Los hiperparámetros y los límites se eligieron con cuatro cortes por fecha
 dentro de ese periodo.
 
+## Preparación de las columnas
+
+Es la misma en los seis modelos y va dentro del pipeline, así que se ajusta solo con el entrenamiento:
+
+- **Numéricas:** se llenan los vacíos con la mediana y se escalan. Al comprar son 9: plazo prometido,
+  artículos, vendedores, precio, flete, peso, volumen, distancia y cuotas. Al despachar se suman 4:
+  horas hasta aprobar el pago, días hasta la transportadora, días tarde frente al límite de envío y
+  días que quedan para la fecha prometida.
+- **Categóricas:** se convierten en columnas de 0 y 1, y un valor que no vio al entrenar queda en ceros. Son 6: categoría, estado del cliente, estado
+  del vendedor, si están en el mismo estado, tipo de pago y día de la semana.
+- **Mes de compra:** el archivo lo pide en `columnas`, pero la preparación lo descarta, porque en los
+  cortes los tres modelos salieron mejor sin él.
+
+## Parámetros de cada modelo
+
+Los mismos en los dos momentos:
+
+| Modelo | Hiperparámetros elegidos | Lo que se probó | Balance de clases |
+| --- | --- | --- | --- |
+| Regresión logística | `C = 0.01`, `solver = 'lbfgs'`, `max_iter = 2000` | `C`: 0.0001, 0.001, 0.01, 0.1, 1, 10 y 100 | `class_weight = 'balanced'` |
+| XGBoost | `n_estimators = 500`, `max_depth = 2`, `learning_rate = 0.05` | 200 o 500 árboles × profundidad 2, 3, 5, 7 o 9 × tasa 0.05 o 0.1 | `scale_pos_weight = 12.3`, la razón entre pedidos a tiempo y tarde |
+| Red neuronal | una capa oculta de 64 neuronas ReLU, `alpha = 0.01`, `learning_rate_init = 0.001`, Adam | capas (32,), (64,), (256,), (64, 32), (256, 128) y (256, 128, 64) × `alpha` 0.0001 o 0.01 × tasa 0.001 o 0.01 | `sample_weight` balanceado, un peso por pedido |
+
+La red usa `early_stopping`: aparta el 10 % del entrenamiento y se detiene después de 10 épocas sin
+mejorar ahí. XGBoost y la red usan `random_state = 0`.
+
+Cada combinación se calificó con `GridSearchCV`, el AUC-PR y cuatro cortes por fecha
+(`TimeSeriesSplit`). Si dos modelos quedan a menos de 0.01 de AUC-PR, gana el más simple, en este
+orden: regresión logística, XGBoost y red.
+
+| AUC-PR promedio en los cortes | Al comprar | Al despachar |
+| --- | --- | --- |
+| Regresión logística | 0.177 | 0.331 |
+| XGBoost | 0.179 | 0.336 |
+| Red neuronal | 0.181 | 0.336 |
+
+## Límites de prioridad
+
+Cada modelo tiene los suyos, sobre la probabilidad que entrega:
+
+| Modelo | Al comprar: media / alta | Al despachar: media / alta |
+| --- | --- | --- |
+| Regresión logística | 0.502 / 0.651 | 0.525 / 0.677 |
+| XGBoost | 0.366 / 0.584 | 0.398 / 0.601 |
+| Red neuronal | 0.364 / 0.581 | 0.407 / 0.605 |
+
+El límite de la media es el más alto con el que el modelo todavía atrapa 60 de cada 100 retrasos en
+los cortes. El de la alta es el percentil 90 de las probabilidades de los cortes.
+
 ## Resultados con la prueba
 
 Compras de junio a agosto de 2018 (18 603 pedidos, 3.6 % tarde), que los modelos nunca vieron.
+
+| | ROC-AUC al comprar | AUC-PR al comprar | ROC-AUC al despachar | AUC-PR al despachar |
+| --- | --- | --- | --- | --- |
+| Regresión logística | 0.695 | 0.073 | 0.830 | 0.247 |
+| XGBoost | 0.601 | 0.065 | 0.848 | 0.502 |
+| Red neuronal | 0.616 | 0.062 | 0.818 | 0.285 |
+
 Con la regresión logística, la recomendada:
 
 | | Al comprar | Al despachar |

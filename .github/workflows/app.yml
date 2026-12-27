@@ -1,0 +1,33 @@
+name: app
+
+# PR y merge a main: prueba la app sin servidor con app/test_app.py.
+# El despliegue lo hace Streamlit Community Cloud, que publica cada push a main.
+on:
+  pull_request:
+    paths: ["app/**", "models/**", ".github/workflows/app.yml"]
+  push:
+    branches: [main]
+    paths: ["app/**", "models/**", ".github/workflows/app.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # WIF necesita el token OIDC de GitHub
+
+env:
+  WIF_PROVIDER: projects/774458870952/locations/global/workloadIdentityPools/github/providers/github-repo
+  SERVICE_ACCOUNT: github-terraform@portfolio-datasets-517504.iam.gserviceaccount.com
+
+jobs:
+  probar: # modelos, evaluacion.json, lectura de gold y app.py sin errores
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.10", cache: pip, cache-dependency-path: app/requirements.txt }
+      - run: pip install -r app/requirements.txt
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.SERVICE_ACCOUNT }}
+      - run: python app/test_app.py

@@ -7,7 +7,7 @@ hicimos y por qué lo decidimos así.
 ## Dónde encaja
 
 ```
-silver ──▶ notebook ──▶ modelos entrenados ──▶ app (página de predicción)
+silver ──▶ notebook ──▶ models/ (seis modelos y evaluacion.json) ──▶ app
 ```
 
 Lee las tablas silver de BigQuery, y de aquí salen los modelos que usa la app.
@@ -24,20 +24,28 @@ modelo y se ajusta solo con los pedidos de entrenamiento, para que el modelo no 
 
 ## Qué hace cada sección
 
-1. **El problema de negocio**: qué queremos predecir y por qué le sirve a la tienda.
+1. **El problema empresarial**: qué queremos predecir y por qué le sirve a la tienda.
 2. **Contexto y pipeline**: de dónde vienen los datos y cómo llegan a BigQuery.
 3. **Esquema**: las tablas de silver y cómo se relacionan.
 4. **Importación**: trae cada tabla silver a un DataFrame de pandas.
 5. **Análisis exploratorio**: revisa cada tabla por separado (vacíos, rangos y distribuciones) y
    define qué es llegar tarde: al menos un día después del día prometido.
-6. **Limpieza y tabla final**: arma la tabla de pedidos con la etiqueta y 16 variables, como el plazo
-   prometido, el peso, el volumen, la distancia y la forma de pago.
-7. **Modelado**: entrena una regresión logística, XGBoost y una red neuronal (en curso).
-8. **Evaluación**: compara los tres modelos con la matriz de confusión y sus métricas (en curso).
-9. **Conclusiones**: qué significa el resultado para el negocio (en curso).
+6. **Limpieza y tabla final**: arma la tabla de pedidos con la etiqueta y 16 variables, y mira cómo
+   se relacionan las numéricas entre sí y con el retraso.
+7. **Modelado**: separa entrenamiento y prueba por fecha, prepara las columnas, decide si entra el
+   mes de compra y busca los hiperparámetros de la regresión logística, XGBoost y la red neuronal
+   con cuatro cortes por fecha, incluida la curva de épocas de la red.
+8. **Evaluación**: mide los tres modelos con la prueba: la curva de retrasos encontrados, el umbral
+   de decisión, las métricas, las matrices de confusión y los pesos de la regresión logística.
+9. **Predecir al despachar**: repite todo con cuatro columnas que se conocen cuando la
+   transportadora recibe el paquete.
+10. **Modelos guardados**: los niveles de prioridad y los seis archivos de `models/`.
+11. **Conclusiones**: qué responde el modelo, sus límites y qué probaría la siguiente versión.
 
 ## Cómo correrlo
 
-Está pensado para Google Colab. Al empezar pide entrar con una cuenta de Google que tenga permiso de
-lectura sobre el proyecto de BigQuery, y desde ahí lee las tablas silver. No necesita ningún archivo
-en el computador.
+Tarda entre 30 minutos y una hora, casi todo en la búsqueda de hiperparámetros. Necesita una cuenta de
+Google con permiso de lectura sobre el proyecto de BigQuery, y se puede correr de tres formas: en
+Google Colab, en VS Code con la extensión de Google Colab o en un PC con
+`gcloud auth application-default login`. La nota «Cómo ejecutar este notebook», al principio, tiene
+los pasos. No necesita ningún archivo en el computador.

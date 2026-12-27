@@ -14,8 +14,9 @@ tienda lo supiera al momento de la compra, podría avisarle al cliente, prometer
 realista o vigilar ese envío de cerca.
 
 El modelo aprende solo de lo que se conoce cuando se hace la compra: qué se compró, cuánto pesa,
-desde dónde sale, hacia dónde va, qué plazo se prometió y cómo se pagó. Las fechas de despacho y de
-entrega no entran, porque ese día todavía no existen.
+desde dónde sale, hacia dónde va, qué plazo se prometió y cómo se pagó. Una segunda versión predice
+al despachar, cuando ya se sabe cuánto tardó el vendedor en entregar el paquete a la transportadora.
+La fecha de entrega nunca entra, porque ese día todavía no existe.
 
 ## La arquitectura
 
@@ -70,8 +71,10 @@ cuando hace falta.
 
 - Pipeline de datos con raw, silver y gold: listo.
 - Análisis exploratorio y tabla del modelo: listos.
-- Entrenamiento y evaluación de los modelos: en curso.
-- App: en construcción.
+- Entrenamiento y evaluación de los modelos: listos. Seis modelos (regresión logística, XGBoost y
+  red neuronal, al comprar y al despachar) en `models/`, con sus parámetros en `models/README.md`.
+- App: publicada en https://ecommerce-risk-intelligence-platform-obl.streamlit.app, con una página
+  de prueba; las páginas del dashboard y de los modelos están en construcción.
 
 ## Datos
 
