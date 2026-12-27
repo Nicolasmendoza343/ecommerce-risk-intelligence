@@ -5,7 +5,7 @@ import streamlit as st
 
 from conexion import cargar_evaluacion, prioridad
 from datos import COLORES
-from formulario import EN_FRASE, MOMENTOS, elegir_momento, lectura, mostrar_prioridad
+from formulario import EN_FRASE, elegir_momento, lectura, mostrar_prioridad
 
 NIVELES = ["alta", "media", "baja"]
 COLOR_NIVEL = {"alta": "#CC0000", "media": "#E0A100", "baja": "#1E8E4E"}
@@ -83,8 +83,6 @@ for numero, (columna, (nombre, encontrados)) in enumerate(zip(st.columns(4), tar
         if nombre == recomendado:
             st.badge("Recomendado", icon=":material/star:", color="red")
         st.plotly_chart(cuadros(encontrados, COLORES.get(nombre, COLORES["Azar"])), key=f"cuadros_{numero}")
-lectura(f"Si el equipo revisa el {revisa} % de los pedidos {MOMENTOS[momento].lower()} en el orden que da {EN_FRASE[recomendado]}, "
-        f"encuentra {round(curvas[recomendado][revisa - 1])} de cada 100 retrasos, mientras que al azar encontraría {revisa}.")
 
 # ---------- 2. Prioridades ----------
 st.subheader("2. Cómo quedan repartidas las prioridades", anchor=False)

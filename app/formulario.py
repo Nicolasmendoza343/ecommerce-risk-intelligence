@@ -8,10 +8,6 @@ PAGOS = {"credit_card": "Tarjeta de crédito", "boleto": "Boleto", "voucher": "C
 DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
 
 MOMENTOS = {"al_comprar": "Al comprar", "al_despachar": "Al despachar"}
-QUE_SABE = {
-    "al_comprar": "El día de la compra el modelo solo conoce de dónde sale el pedido, a dónde va, qué se compró y el plazo que se prometió.",
-    "al_despachar": "En el despacho el modelo también conoce cuándo se aprobó el pago y qué día el vendedor entregó el pedido a la transportadora.",
-}
 # Cómo se nombra cada modelo dentro de una frase
 EN_FRASE = {"Regresión logística": "la regresión logística", "XGBoost": "XGBoost", "Red neuronal": "la red neuronal"}
 
@@ -33,7 +29,6 @@ def elegir_momento(key):
     momento = st.segmented_control(
         "¿Cuándo se hace la predicción?", list(MOMENTOS), default="al_comprar", required=True,
         format_func=MOMENTOS.get, key=key)
-    st.caption(QUE_SABE[momento])
     return momento
 
 
