@@ -20,6 +20,13 @@ cero.
   notebook y del modelo entrenado a la app.
 - `pipeline`: qué hace GitHub Actions en un pull request y qué hace cuando el cambio llega a `main`.
 - `esquema`: las 7 tablas de silver, sus columnas con su tipo y cómo se relacionan entre sí.
+- `modelo_logistica`: la arquitectura de la regresión logística, una suma con un peso por columna
+  que pasa por la sigmoide, con los valores de `C` que probamos.
+- `modelo_xgboost`: la arquitectura de XGBoost, muchos árboles pequeños que se suman, un árbol de
+  ejemplo por dentro y los valores de `n_estimators`, `learning_rate` y `max_depth` que probamos.
+- `modelo_red`: la arquitectura de la red neuronal, con su capa oculta ReLU y su neurona de salida,
+  las seis formas que probamos con su número de parámetros y los valores de `alpha` y
+  `learning_rate_init`.
 
 Para cambiar uno, abre el `.drawio` en https://app.diagrams.net o con la extensión de draw.io de
 VS Code, y vuelve a exportar el `.png`.
