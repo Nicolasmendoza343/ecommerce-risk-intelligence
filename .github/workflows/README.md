@@ -46,7 +46,7 @@ en `main` aplica los cambios.
 
 Se activa con cambios en `app/` o `models/`, en el pull request y en `main`. Corre `app/test_app.py`,
 que carga los seis modelos, pide una prioridad a cada uno, revisa `evaluacion.json`, lee
-`gold.tablero_pedidos` y corre `app/app.py` sin servidor; falla si algo de eso se rompe. La
+`gold.tablero_pedidos` y abre cada página de la app sin servidor; falla si algo de eso se rompe. La
 publicación la hace Streamlit Community Cloud, que vuelve a desplegar la app con cada push a `main`.
 
 Los tres entran a Google Cloud con Workload Identity Federation: GitHub le pide a Google un permiso

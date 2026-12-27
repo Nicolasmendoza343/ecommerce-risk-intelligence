@@ -56,7 +56,7 @@ Es la misma en los seis modelos y va dentro del pipeline, así que se ajusta sol
   artículos, vendedores, precio, flete, peso, volumen, distancia y cuotas. Al despachar se suman 4:
   horas hasta aprobar el pago, días hasta la transportadora, días tarde frente al límite de envío y
   días que quedan para la fecha prometida.
-- **Categóricas:** se convierten en columnas de 0 y 1, y un valor que no vio al entrenar queda en ceros. Son 6: categoría, estado del cliente, estado
+- **Categóricas:** se convierten en columnas de 0 y 1, y un valor que no vio al entrenar queda en ceros. Con las numéricas quedan 145 columnas al comprar y 149 al despachar. Son 6: categoría, estado del cliente, estado
   del vendedor, si están en el mismo estado, tipo de pago y día de la semana.
 - **Mes de compra:** el archivo lo pide en `columnas`, pero la preparación lo descarta, porque en los
   cortes los tres modelos salieron mejor sin él.
@@ -115,7 +115,7 @@ Con la regresión logística, la recomendada:
 | Retrasos entre el 10 % más riesgoso | 21 % | 46 % |
 | Retrasos entre el 20 % más riesgoso | 34 % | 68 % |
 | Prioridad alta: de cada 100, llegan tarde | 6 | 13 |
-| Prioridad baja: de cada 100, llegan tarde | 2 | 1 |
+| Prioridad baja: de cada 100, llegan tarde | 1.5 | 0.8 |
 
 Las métricas de los seis modelos están en `evaluacion.json`, clave `detalle`, y en las secciones
 8.2 y 9.2 del notebook.
