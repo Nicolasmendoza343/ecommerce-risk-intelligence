@@ -19,20 +19,28 @@ Un modelo que solo vive en un notebook no le sirve a nadie más. La app pone el 
 persona que lo va a usar, el equipo de logística: cuántos pedidos llegan tarde, cuánto mejora el
 trabajo con el modelo y qué prioridad tiene un pedido.
 
-## Qué va a tener
+## Qué tiene
 
-1. **Inicio**: el dashboard, con filtros por mes, estado y categoría, tarjetas con los números
-   principales, un mapa de Brasil por estado y gráficas por mes.
-2. **Impacto**: cuántos retrasos encuentra el equipo revisando con el modelo frente a revisar al
+1. **Inicio**: el negocio, el problema y lo que resolvemos; el resultado en la prueba, al comprar o
+   al despachar; y el dashboard, con filtros por mes, estado y categoría, tarjetas con los números
+   principales, el mapa de Brasil por estado y gráficas por estado, mes, distancia, categoría y plazo,
+   cada una con una frase que dice lo que muestra.
+2. **Impacto**: cuántos retrasos encuentra el equipo revisando con cada modelo frente a revisar al
    azar, cómo se reparten pedidos y retrasos entre las prioridades, y un pedido de ejemplo de la
    compra a la entrega.
-3. **Prioridad**: el formulario de un pedido, al comprar o al despachar, y la prioridad que le dan
-   los tres modelos.
-4. **Modelos**: cómo les fue con la prueba, qué columnas suben el riesgo y dónde caen los retrasos.
-5. **Métricas**: la tabla de los seis modelos y sus gráficas.
+3. **Regresión logística, XGBoost y Red neuronal**: qué es cada modelo y tres vistas. «Llenar el
+   pedido» es el formulario, al comprar o al despachar, con la prioridad que da el modelo y lo que
+   dicen los otros dos; «Ver la gráfica» muestra cómo cambia el puntaje con el plazo, con
+   deslizadores de distancia, plazo y día de entrega; «Cómo le fue» muestra cuántos retrasos
+   encuentra según cuántos pedidos se revisen.
+4. **Comparación**: las tarjetas por modelo, la tabla de métricas con su glosario, las métricas
+   principales, la curva de retrasos encontrados y los datos que más suben el riesgo.
+5. **Arquitectura**: los diagramas de `docs/`.
 
-Hoy `app.py` es una página de prueba con cuatro revisiones: modelos, evaluación, BigQuery y una
-predicción de ejemplo.
+Las páginas están en `paginas/`. Lo que comparten las páginas de modelo (el momento, el formulario,
+la gráfica y la prioridad) está en `formulario.py`, y las listas de nombres y los colores, en
+`datos.py`. Todo usa componentes de Streamlit, sin HTML ni CSS propios; el tema está en
+`.streamlit/config.toml`.
 
 ## conexion.py
 
@@ -42,6 +50,8 @@ predicción de ejemplo.
 | `cargar_evaluacion()` | Lee `models/evaluacion.json` |
 | `cargar_modelo(momento, modelo)` | Abre uno de los seis modelos |
 | `opciones(momento)` | Las listas de cada selectbox y el valor típico de cada número |
+| `puntajes(momento, modelo, pedidos)` | El puntaje de 0 a 1 de cada pedido de una lista |
+| `nivel(momento, modelo, puntaje)` | `"alta"`, `"media"` o `"baja"` según los límites del modelo |
 | `prioridad(momento, modelo, datos)` | `"alta"`, `"media"` o `"baja"` para un pedido |
 
 ## Cómo se publica
@@ -52,7 +62,8 @@ póster.
 
 Cualquiera del equipo puede cambiarla: hace sus cambios en una rama y abre un pull request. Ahí corre
 el workflow `app`, que ejecuta `test_app.py`: carga los seis modelos, le pide una prioridad a cada
-uno, revisa `evaluacion.json`, lee `gold.tablero_pedidos` y corre `app.py` sin servidor. Cuando el
+uno, revisa `evaluacion.json`, lee `gold.tablero_pedidos` y abre cada página sin servidor, en los dos
+momentos, con las tres vistas de los modelos y el formulario enviado. Cuando el
 cambio se fusiona a `main`, Streamlit vuelve a publicar la app sola en el mismo enlace.
 
 En la versión gratis, si nadie entra en un buen rato la app se duerme, y la primera visita tarda un

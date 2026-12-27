@@ -40,19 +40,29 @@ def opciones(momento):
             "tipicos": {col: round(float(v), 1) for col, v in zip(columnas["numericas"], medianas)}}
 
 
-def prioridad(momento, modelo, datos):
-    """'alta', 'media' o 'baja' para un pedido.
+def puntajes(momento, modelo, pedidos):
+    """El puntaje de 0 a 1 que le da el modelo a cada pedido de la lista.
 
-    datos es un diccionario con las columnas del modelo; las numéricas que falten toman su valor
-    típico, y mismo_estado y mes_compra se calculan aquí.
+    Cada pedido es un diccionario con las columnas del modelo; las numéricas que falten toman su
+    valor típico, y mismo_estado y mes_compra se calculan aquí.
     """
     m = cargar_modelo(momento, modelo)
-    fila = {**opciones(momento)["tipicos"], **datos}
-    fila["mismo_estado"] = fila["estado_cliente"] == fila["estado_vendedor"]
+    tabla = pd.DataFrame([{**opciones(momento)["tipicos"], **pedido} for pedido in pedidos])
+    tabla["mismo_estado"] = tabla["estado_cliente"] == tabla["estado_vendedor"]
     # El modelo no usa el mes, pero la tabla tiene que traer la columna.
-    fila.setdefault("mes_compra", None)
-    p = m["modelo"].predict_proba(pd.DataFrame([fila])[m["columnas"]])[0, 1]
-    return "alta" if p >= m["limite_alta"] else "media" if p >= m["limite_media"] else "baja"
+    tabla["mes_compra"] = None
+    return m["modelo"].predict_proba(tabla[m["columnas"]])[:, 1]
+
+
+def nivel(momento, modelo, puntaje):
+    """'alta', 'media' o 'baja' según los límites que guardó el notebook para ese modelo."""
+    m = cargar_modelo(momento, modelo)
+    return "alta" if puntaje >= m["limite_alta"] else "media" if puntaje >= m["limite_media"] else "baja"
+
+
+def prioridad(momento, modelo, datos):
+    """'alta', 'media' o 'baja' para un pedido, con datos como en puntajes()."""
+    return nivel(momento, modelo, puntajes(momento, modelo, [datos])[0])
 
 
 @st.cache_resource

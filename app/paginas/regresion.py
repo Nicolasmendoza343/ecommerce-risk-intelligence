@@ -1,15 +1,12 @@
 import streamlit as st
 
-from formulario import formulario_pedido, mostrar_prioridad, tarjeta_modelo
-from conexion import prioridad
+from formulario import elegir_momento, tarjeta_modelo, vistas_modelo
 
 
-st.title ("Modelo de Regresión Logística")
+st.title("Modelo de Regresión Logística")
+momento = elegir_momento("momento_regresion")
 
 tarjeta_modelo(
-    "La regresión logística le da un peso a cada dato del pedido, como la distancia o el plazo, y los suma para estimar el riesgo de que llegue tarde. Según ese riesgo, asigna una prioridad: alta, media o baja.")
+    "La regresión logística le da un peso a cada dato del pedido, como la distancia o el plazo, y los suma para estimar el riesgo de que llegue tarde. Según ese riesgo, le asigna una prioridad alta, media o baja.")
 
-pedido = formulario_pedido()
-if pedido:
-    mostrar_prioridad(prioridad("al_comprar", "Regresión logística", pedido))
-    
+vistas_modelo(momento, "Regresión logística")

@@ -1,14 +1,13 @@
 import streamlit as st
 
-from formulario import formulario_pedido, mostrar_prioridad, tarjeta_modelo
-from conexion import prioridad
+from formulario import elegir_momento, tarjeta_modelo, vistas_modelo
 
 
-st.title ("Modelo XGBoost")
+st.title("Modelo XGBoost")
+momento = elegir_momento("momento_xgboost")
+
 tarjeta_modelo(
-    "XGBoost es un algoritmo de aprendizaje automático que utiliza árboles de decisión para realizar predicciones. "
-    "Así estima el riesgo de que el pedido llegue tarde y le asigna una prioridad: alta, media o baja.")
+    "XGBoost junta cientos de árboles de decisión pequeños, y cada uno le hace un par de preguntas al pedido, como qué tan lejos va o en qué estado está el cliente. "
+    "Sumando lo que dicen todos estima el riesgo de que llegue tarde y le asigna una prioridad alta, media o baja.")
 
-pedido = formulario_pedido()
-if pedido:
-    mostrar_prioridad(prioridad("al_comprar", "XGBoost", pedido))
+vistas_modelo(momento, "XGBoost")
