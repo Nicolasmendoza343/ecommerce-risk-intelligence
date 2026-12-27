@@ -1,5 +1,10 @@
-streamlit
-pandas
-plotly
-google-cloud-bigquery
-db-dtypes
+streamlit==1.65.0
+scikit-learn==1.7.2
+xgboost==3.2.0
+joblib==1.6.0
+numpy==2.2.6
+pandas==2.3.3
+google-cloud-bigquery[pandas]==3.47.0
+plotly==7.3.0
+folium==0.20.0
+streamlit-folium==0.26.2
