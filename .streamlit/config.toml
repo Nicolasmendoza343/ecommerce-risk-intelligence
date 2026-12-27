@@ -1,0 +1,8 @@
+[theme]
+base = "light"
+primaryColor = "#CC0000"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#FFF4F4"
+textColor = "#1E1D1D"
+font = "Work Sans:https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;600;700&display=swap"
+headingFont = "League Spartan:https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;600;700&display=swap"

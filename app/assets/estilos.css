@@ -1,0 +1,40 @@
+/* Las tarjetas entran subiendo suavemente */
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* El logo flota despacio */
+@keyframes flotar {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
+/* Toda caja cuya key empiece por "card" es una tarjeta */
+[class*="st-key-card"] {
+  background: #FFFFFF;
+  border: 1px solid #F3DADA;
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 4px 16px rgba(30, 29, 29, 0.06);
+  animation: aparecer 0.6s ease-out backwards;
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+/* Al pasar el mouse, la tarjeta se levanta */
+[class*="st-key-card"]:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 28px rgba(204, 0, 0, 0.16);
+}
+
+/* Cada tarjeta entra un poco después de la anterior */
+.st-key-card_2 { animation-delay: 0.1s; }
+.st-key-card_3 { animation-delay: 0.2s; }
+.st-key-card_4 { animation-delay: 0.3s; }
+
+.st-key-portada img { animation: flotar 4s ease-in-out infinite; }
+
+/* Sin movimiento para quien lo tiene desactivado en su equipo */
+@media (prefers-reduced-motion: reduce) {
+  [class*="st-key-card"], .st-key-portada img { animation: none; transition: none; }
+}
