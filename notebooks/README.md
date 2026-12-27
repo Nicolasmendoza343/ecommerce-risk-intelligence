@@ -40,7 +40,8 @@ modelo y se ajusta solo con los pedidos de entrenamiento, para que el modelo no 
 9. **Predecir al despachar**: repite todo con cuatro columnas que se conocen cuando la
    transportadora recibe el paquete.
 10. **Modelos guardados**: los niveles de prioridad y los seis archivos de `models/`.
-11. **Conclusiones**: qué responde el modelo, sus límites y qué probaría la siguiente versión.
+11. **Conclusiones y limitaciones**: qué responde el modelo, qué probaría la siguiente versión y sus
+    límites.
 
 ## Cómo correrlo
 

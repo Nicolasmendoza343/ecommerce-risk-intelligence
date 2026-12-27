@@ -120,26 +120,27 @@ with st.container(key="portada"):
     imagen.image("app/assets/logo.svg", width=260)
 
 # ---------- Contexto ----------
-st.subheader("Conoce PrevIA", anchor=False)
+st.subheader("Sobre el proyecto", anchor=False)
 meses = meses_desde_2017(pedidos)
 pico = meses.loc[meses["retraso"].idxmax()]
 negocio, problema, solucion = st.columns(3)
 
 with negocio.container(key="card_negocio", border=True, height="stretch"):
     st.subheader("El negocio")
-    st.write("Olist es un marketplace de Brasil donde venden tiendas pequeñas de todo el país. "
-             "Cuando alguien compra, la página le promete una fecha de entrega.")
+    st.write("Olist es una tienda en línea de Brasil donde venden negocios pequeños de todo el país, "
+             "y cuando alguien compra la página le promete una fecha de entrega.")
 
 with problema.container(key="card_problema", border=True, height="stretch"):
     st.subheader("El problema")
     st.write(f"De los {miles(len(pedidos))} pedidos entregados, el {porcentaje(pedidos['tarde'].mean() * 100)} "
              f"llegó después de la fecha prometida, y en {mes_largo(pico['mes_compra'])} llegó a {porcentaje(pico['retraso'])}. "
-             "Revisar todos los pedidos no es posible, así que hay que escoger cuáles mirar.")
+             "Como no es posible revisar todos los pedidos, hay que escoger cuáles revisar primero.")
 
 with solucion.container(key="card_solucion", border=True, height="stretch"):
-    st.subheader("Lo que resolvemos")
-    st.write("Le damos a cada pedido una prioridad alta, media o baja según su riesgo de llegar tarde. "
-             "Lo hacemos dos veces, cuando se compra y cuando el vendedor lo despacha, porque en el despacho ya se sabe mucho más.")
+    st.subheader("Lo que hacemos")
+    st.write("Le damos a cada pedido una prioridad alta, media o baja según su riesgo de llegar tarde, "
+             "primero cuando se realiza la compra y otra vez cuando el vendedor lo entrega a la transportadora, "
+             "ya que en ese momento se conoce cuánto se demoró en hacerlo.")
 
 
 # ---------- Lo que logramos ----------
@@ -151,19 +152,19 @@ encontrados = ev["curva"][momento][modelo][19]
 alta = ev["prioridades"][momento][modelo]["alta"]
 
 with st.container(key="card_logros", border=True):
-    st.caption("Supongamos que el equipo alcanza a revisar uno de cada cinco pedidos. Si los escoge al azar, encuentra "
-               f"20 de cada 100 retrasos. Si empieza por los que {EN_FRASE[modelo]} ve más riesgosos "
+    st.caption("Si el equipo revisa el 20 % de los pedidos y los escoge al azar, encuentra 20 de cada 100 retrasos, "
+               f"en cambio si empieza por los que {EN_FRASE[modelo]} marca con más riesgo "
                f"{MOMENTOS[momento].lower()}, encuentra {encontrados:.0f}.")
     c1, c2, c3 = st.columns(3)
     c1.metric("Retrasos encontrados", f"{encontrados:.0f} de cada 100", f"{encontrados - 20:.0f} más que al azar")
     c2.metric("Frente a escoger al azar", f"{encontrados / 20:.1f} veces".replace(".", ","),
-              "más retrasos con el mismo trabajo")
+              "más retrasos en los mismos pedidos")
     c3.metric("Prioridad alta", f"{alta['% de los retrasos']:.0f} % de los retrasos",
-              f"en solo el {alta['% de los pedidos']:.0f} % de los pedidos")
+              f"en el {alta['% de los pedidos']:.0f} % de los pedidos")
 
 # ---------- Filtros ----------
 st.subheader("Explora los datos", anchor=False)
-st.caption("Usa los filtros: las cifras y las gráficas de abajo cambian con ellos.")
+st.caption("Las cifras y las gráficas de abajo cambian según los filtros que escojas.")
 
 meses_compra = sorted(pedidos["mes_compra"].unique())
 
@@ -208,12 +209,12 @@ with mapa.container(key="card_mapa", border=True, height="stretch"):
     st.subheader("Dónde se concentra el retraso")
     st.caption("Porcentaje de pedidos que llegaron tarde, por estado del cliente.")
     st.plotly_chart(grafica_mapa(por_estado), config={"scrollZoom": False})
-    texto = f"{ESTADOS[peor['estado_cliente']]} es el estado con más retraso, con el {porcentaje(peor['retraso'])}."
+    texto = f"{ESTADOS[peor['estado_cliente']]} es el estado con más retraso, con el {porcentaje(peor['retraso'])}"
     sp = por_estado[por_estado["estado_cliente"] == "SP"]
     if not sp.empty and peor["estado_cliente"] != "SP":
-        texto += (f" São Paulo, que tiene {miles(sp['pedidos'].iloc[0])} pedidos, "
-                  f"llega al {porcentaje(sp['retraso'].iloc[0])}.")
-    lectura(texto)
+        texto += (f", mientras que São Paulo, que tiene {miles(sp['pedidos'].iloc[0])} pedidos, "
+                  f"llega al {porcentaje(sp['retraso'].iloc[0])}")
+    lectura(texto + ".")
 with estados_top.container(key="card_estados", border=True, height="stretch"):
     st.subheader("Estados con más retraso")
     st.caption("Los diez con el porcentaje más alto.")
@@ -237,17 +238,17 @@ with por_meses.container(key="card_meses", border=True, height="stretch"):
     if len(meses_tabla) >= 3:
         orden = meses_tabla.sort_values("retraso", ascending=False)
         primero, segundo, ultimo = orden.iloc[0], orden.iloc[1], orden.iloc[-1]
-        lectura(f"El retraso se disparó en {mes_largo(primero['mes_compra'])}, con {porcentaje(primero['retraso'])}, "
-                f"y en {mes_largo(segundo['mes_compra'])}, con {porcentaje(segundo['retraso'])}. "
-                f"En {mes_largo(ultimo['mes_compra'])} bajó al {porcentaje(ultimo['retraso'])}.")
+        lectura(f"El mes con más retraso fue {mes_largo(primero['mes_compra'])}, con {porcentaje(primero['retraso'])}, "
+                f"seguido de {mes_largo(segundo['mes_compra'])}, con {porcentaje(segundo['retraso'])}, "
+                f"mientras que el más bajo fue {mes_largo(ultimo['mes_compra'])}, con {porcentaje(ultimo['retraso'])}.")
 with por_distancia.container(key="card_distancia", border=True, height="stretch"):
     st.subheader("Retraso según la distancia")
     st.caption("Distancia en línea recta entre vendedor y cliente.")
     st.plotly_chart(grafica_rangos(distancia, "Distancia (km)"))
     cerca, lejos = distancia.iloc[0], distancia.iloc[-1]
     if len(distancia) > 1:
-        lectura(f"De {cerca['rango']} km llega tarde el {porcentaje(cerca['retraso'])}, "
-                f"y de {lejos['rango'].lower()} km, el {porcentaje(lejos['retraso'])}.")
+        lectura(f"En las distancias de {cerca['rango'].lower()} km llega tarde el {porcentaje(cerca['retraso'])} de los pedidos, "
+                f"mientras que en las de {lejos['rango'].lower()} km llega tarde el {porcentaje(lejos['retraso'])}.")
 
 # ¿Qué y con cuánto plazo? Categorías y plazo prometido
 plazo = resumir_rangos(tabla, "plazo_prometido_dias", [0, 15, 20, 25, 30, float("inf")],

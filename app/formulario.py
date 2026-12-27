@@ -9,8 +9,8 @@ DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Doming
 
 MOMENTOS = {"al_comprar": "Al comprar", "al_despachar": "Al despachar"}
 QUE_SABE = {
-    "al_comprar": "Al comprar, el modelo solo sabe de dónde sale el pedido, a dónde va, qué se compró y cuánto plazo se prometió.",
-    "al_despachar": "Al despachar, además sabe cuándo se aprobó el pago y qué día entregó el vendedor el pedido a la transportadora.",
+    "al_comprar": "El día de la compra el modelo solo conoce de dónde sale el pedido, a dónde va, qué se compró y el plazo que se prometió.",
+    "al_despachar": "En el despacho el modelo también conoce cuándo se aprobó el pago y qué día el vendedor entregó el pedido a la transportadora.",
 }
 # Cómo se nombra cada modelo dentro de una frase
 EN_FRASE = {"Regresión logística": "la regresión logística", "XGBoost": "XGBoost", "Red neuronal": "la red neuronal"}
@@ -52,7 +52,7 @@ def formulario_pedido(momento="al_comprar"):
             index=listas["estado_vendedor"].index("SP"), format_func=nombre_estado)
         distancia_km = col3.number_input(
             "Distancia entre ambos (km)", min_value=0.0, value=None, placeholder="La típica entre los dos estados",
-            help="Línea recta entre vendedor y cliente. Si la dejas vacía, se usa la distancia típica entre esos dos estados.")
+            help="Es la línea recta entre el vendedor y el cliente, y si la dejas vacía se usa la distancia típica entre esos dos estados.")
 
         st.subheader("¿Qué se compró y en cuánto plazo?")
         col4, col5 = st.columns(2)
@@ -155,8 +155,8 @@ def calcular(momento, modelo, pedido):
     a, b = [o for o in EN_FRASE if o != modelo]
     dice = {o: nivel(momento, o, puntajes(momento, o, [pedido])[0]) for o in (a, b)}
     mostrar_prioridad(nivel(momento, modelo, puntaje), momento,
-                      f"Tu pedido saca {decimal(puntaje)} y la prioridad alta empieza en {decimal(m['limite_alta'])}. "
-                      f"Con este mismo pedido, {EN_FRASE[a]} dice {dice[a]} y {EN_FRASE[b]}, {dice[b]}.")
+                      f"El pedido tiene un puntaje de {decimal(puntaje)} y la prioridad alta empieza en {decimal(m['limite_alta'])}. "
+                      f"Con los mismos datos, {EN_FRASE[a]} le da prioridad {dice[a]} y {EN_FRASE[b]} le da prioridad {dice[b]}.")
 
 
 def ver_grafica(momento, modelo):
@@ -170,8 +170,8 @@ def ver_grafica(momento, modelo):
     grafica, controles = st.columns([1.7, 1])
     caja = controles.container(key="card_controles", border=True, height="stretch")
     with caja:
-        st.caption(f"La línea es el puntaje que le da el modelo a un pedido {origen} con distintos plazos, "
-                   "y el punto es tu pedido. Mueve los datos y mira cómo cambia.")
+        st.caption(f"La línea muestra el puntaje que le da el modelo a un pedido {origen} según el plazo y el punto es tu pedido, "
+                   "así que puedes mover los datos para ver cómo cambia su prioridad.")
         distancia = st.slider("Distancia (km)", 0, 3000, min(round(pedido["distancia_km"]), 3000), step=50)
         plazo = st.slider("Plazo prometido (días)", 5, 60, min(max(int(pedido["plazo_prometido_dias"]), 5), 60))
         if momento == "al_despachar":
@@ -210,14 +210,14 @@ def ver_grafica(momento, modelo):
         st.plotly_chart(figura)
 
     niveles = [nivel(momento, modelo, p) for p in linea]
-    texto = f"Con {plazo} días de plazo saca {decimal(tuyo)} y queda en prioridad **{nivel_tuyo}**. "
+    texto = f"Con {plazo} días de plazo el pedido tiene un puntaje de {decimal(tuyo)} y queda en prioridad **{nivel_tuyo}**"
     if nivel_tuyo != "baja":
-        texto += (f"Para que quedara en baja, la tienda tendría que prometerlo en {plazos[niveles.index('baja')]} días o más."
-                  if "baja" in niveles else f"Ni prometiéndolo en {plazos[-1]} días quedaría en baja.")
+        texto += (f", y para que quedara en baja la tienda tendría que prometerlo en {plazos[niveles.index('baja')]} días o más."
+                  if "baja" in niveles else f", y aunque la tienda lo prometiera en {plazos[-1]} días no quedaría en baja.")
     else:
         no_baja = [d for d, n in zip(plazos, niveles) if n != "baja"]
-        texto += (f"Si la tienda lo prometiera en {no_baja[-1]} días o menos, ya no quedaría en baja."
-                  if no_baja else "Con cualquier plazo queda en baja.")
+        texto += (f", aunque si la tienda lo prometiera en {no_baja[-1]} días o menos ya no quedaría en baja."
+                  if no_baja else f", y se mantiene ahí con cualquier plazo entre {plazos[0]} y {plazos[-1]} días.")
     with caja:
         lectura(texto)
 
@@ -231,11 +231,12 @@ def como_le_fue(momento, modelo):
         st.subheader("Cómo le fue")
         revisa = st.slider(f"Porcentaje de los pedidos que el equipo revisa {MOMENTOS[momento].lower()}",
                            5, 50, 20, step=5, format="%d %%")
-        texto = (f"Encuentra **{curva[modelo][revisa - 1]:.0f} de cada 100** retrasos. Si escogiera los pedidos al azar, "
-                 f"encontraría {revisa}. Con el mismo trabajo, {EN_FRASE[otros[0]]} encuentra {curva[otros[0]][revisa - 1]:.0f} "
-                 f"y {EN_FRASE[otros[1]]}, {curva[otros[1]][revisa - 1]:.0f}.")
+        texto = (f"Cuando se revisa el {revisa} % de los pedidos, {EN_FRASE[modelo]} encuentra "
+                 f"**{curva[modelo][revisa - 1]:.0f} de cada 100** retrasos, mientras que al azar se encontrarían {revisa}. "
+                 f"En ese mismo porcentaje {EN_FRASE[otros[0]]} encuentra {curva[otros[0]][revisa - 1]:.0f} "
+                 f"y {EN_FRASE[otros[1]]} encuentra {curva[otros[1]][revisa - 1]:.0f}.")
         if ev["recomendado"][momento] == modelo:
-            texto += " Es el recomendado porque los tres quedaron casi parejos y este es el más simple."
+            texto += " Es el modelo recomendado porque en la validación los tres quedaron casi parejos y este es el más sencillo."
         lectura(texto)
         c1, c2, c3 = st.columns(3)
         c1.metric("ROC-AUC", decimal(detalle["ROC-AUC"], 3))

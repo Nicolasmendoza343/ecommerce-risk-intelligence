@@ -63,8 +63,8 @@ póster.
 Cualquiera del equipo puede cambiarla: hace sus cambios en una rama y abre un pull request. Ahí corre
 el workflow `app`, que ejecuta `test_app.py`: carga los seis modelos, le pide una prioridad a cada
 uno, revisa `evaluacion.json`, lee `gold.tablero_pedidos` y abre cada página sin servidor, en los dos
-momentos, con las tres vistas de los modelos y el formulario enviado. Cuando el
-cambio se fusiona a `main`, Streamlit vuelve a publicar la app sola en el mismo enlace.
+momentos, con las tres vistas de los modelos y el formulario enviado. Cuando el cambio se fusiona a
+`main`, Streamlit vuelve a publicar la app sola en el mismo enlace.
 
 En la versión gratis, si nadie entra en un buen rato la app se duerme, y la primera visita tarda un
 poco en despertarla. Antes de presentarla conviene abrirla una vez.
@@ -72,7 +72,8 @@ poco en despertarla. Antes de presentarla conviene abrirla una vez.
 ## De dónde saca los datos
 
 La app lee la tabla gold `tablero_pedidos` directo de BigQuery, con una cuenta de servicio de solo
-lectura. La llave de esa cuenta va en los Secrets de Streamlit Cloud como `gcp_json`, nunca en el
+lectura, y guarda los pedidos en caché 24 horas para no repetir la consulta en cada visita. La llave de
+esa cuenta va en los Secrets de Streamlit Cloud como `gcp_json`, nunca en el
 código. Sin esa llave, `conexion.py` entra con las credenciales del entorno, que es como corre la
 prueba en GitHub Actions.
 
