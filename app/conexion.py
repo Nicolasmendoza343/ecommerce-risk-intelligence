@@ -57,7 +57,11 @@ def prioridad(momento, modelo, datos):
 
 @st.cache_resource
 def _cliente():
-    info = json.loads(st.secrets["gcp_json"])
+    """Cliente de BigQuery con la llave gcp_json de los Secrets; sin ella, con las credenciales del entorno."""
+    try:
+        info = json.loads(st.secrets["gcp_json"])
+    except (KeyError, FileNotFoundError):
+        return bigquery.Client(project=GOLD.split(".")[0])
     credenciales = service_account.Credentials.from_service_account_info(info)
     return bigquery.Client(project=info["project_id"], credentials=credenciales)
 
