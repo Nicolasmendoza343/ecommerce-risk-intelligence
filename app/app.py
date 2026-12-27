@@ -1,35 +1,23 @@
+from pathlib import Path
+
 import streamlit as st
 
-from conexion import ARCHIVOS, cargar_evaluacion, cargar_modelo, leer_gold, opciones, prioridad
+st.set_page_config(
+    page_title="PrevIA",
+    page_icon="app/assets/icono.svg",
+    layout="wide",
+)
+st.logo("app/assets/logo.svg", size="large")
+st.html(Path("app/assets/estilos.css"))
 
-st.set_page_config(page_title="Riesgo de retraso en pedidos", layout="wide")
-st.title("Riesgo de retraso en pedidos de e-commerce")
-st.info("Prueba de conexión. Si las cuatro revisiones salen en verde, la app está lista para construirse.")
-
-try:
-    cargados = [cargar_modelo(momento, modelo) for momento in ["al_comprar", "al_despachar"] for modelo in ARCHIVOS]
-    st.success(f"Modelos: {len(cargados)} de 6 cargados desde models/.")
-except Exception as error:
-    st.error(f"Modelos: no cargaron. {error}")
-
-try:
-    evaluacion = cargar_evaluacion()
-    st.success(f"Evaluación: models/evaluacion.json leído, con {evaluacion['pedidos_prueba']} pedidos de prueba.")
-except Exception as error:
-    st.error(f"Evaluación: no se pudo leer. {error}")
-
-try:
-    pedidos = leer_gold("tablero_pedidos")
-    st.success(f"BigQuery: {len(pedidos)} pedidos leídos de gold.tablero_pedidos.")
-except Exception as error:
-    st.error(f"BigQuery: no se pudo leer. Revisa la llave gcp_json en los Secrets. {error}")
-
-try:
-    listas = opciones("al_comprar")["listas"]
-    ejemplo = {"estado_cliente": "RJ", "estado_vendedor": "SP", "categoria": listas["categoria"][0],
-               "tipo_pago": listas["tipo_pago"][0], "dia_semana": listas["dia_semana"][0]}
-    niveles = {modelo: prioridad("al_comprar", modelo, ejemplo) for modelo in ARCHIVOS}
-    st.success("Predicción de ejemplo al comprar (cliente en RJ, vendedor en SP): "
-               + ", ".join(f"{modelo}: {nivel}" for modelo, nivel in niveles.items()) + ".")
-except Exception as error:
-    st.error(f"Predicción: falló. {error}")
+menu = st.navigation(
+    [
+        st.Page("paginas/inicio.py", title="Inicio", icon=":material/home:", default=True),
+        st.Page("paginas/regresion.py", title="Regresión logística", icon=":material/show_chart:"),
+        st.Page("paginas/modelo_xgboost.py", title="XGBoost", icon=":material/account_tree:"),
+        st.Page("paginas/red_neuronal.py", title="Red neuronal", icon=":material/hub:"),
+        st.Page("paginas/comparacion.py", title="Comparación", icon=":material/leaderboard:"),
+    ],
+    position="top",
+)
+menu.run()
