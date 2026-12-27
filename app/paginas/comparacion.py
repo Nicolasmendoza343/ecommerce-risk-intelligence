@@ -69,7 +69,6 @@ fig.update_yaxes(title=None, showticklabels=False)
 
 with st.container(key="card_barras", border=True):
     st.subheader("Métricas principales", anchor=False)
-    st.caption("Entre más alta es la barra, mejor le fue al modelo.")
     st.plotly_chart(fig)
 
 # ---------- Curva ----------
@@ -89,8 +88,6 @@ fig_lineas.add_vline(x=20, line_dash="dot", line_color="#6B7280")
 fig_lineas.update_layout(legend=LEYENDA)
 fig_lineas.update_xaxes(title="% de los pedidos que se revisan", range=[0, 100])
 fig_lineas.update_yaxes(title="% de los retrasos que se encuentran", range=[0, 100])
-
-en_20 = [curva[nombre][20] for nombre in modelos]
 
 # ---------- Pesos ----------
 # Nombre legible de cada columna que sale de la preparación, como estado_cliente_RJ o categoria_audio
@@ -118,13 +115,9 @@ con_estado = pesos["columna"].str.startswith(("estado_", "mismo_estado")).sum()
 izquierda, derecha = st.columns(2)
 with izquierda.container(key="card_curva", border=True, height="stretch"):
     st.subheader("Cuántos retrasos encuentra cada modelo", anchor=False)
-    st.caption("La línea punteada vertical marca el 20 % de los pedidos, que es lo mismo que muestran las tarjetas de arriba.")
     st.plotly_chart(fig_lineas)
-    lectura(f"Cuando se revisa el 20 % de los pedidos, los tres modelos encuentran entre {min(en_20):.0f} y {max(en_20):.0f} "
-            "de cada 100 retrasos, mientras que al azar se encontrarían 20.")
 with derecha.container(key="card_pesos", border=True, height="stretch"):
     st.subheader("Qué datos suben el riesgo", anchor=False)
-    st.caption("Los diez pesos más grandes de la regresión logística.")
     st.plotly_chart(fig_pesos)
-    lectura(f"El dato que más sube el riesgo es «{pesos['dato'].iloc[-1]}», y {con_estado} de los diez pesos más grandes "
+    lectura(f"En la regresión logística, el dato que más sube el riesgo es «{pesos['dato'].iloc[-1]}», y {con_estado} de los diez pesos más grandes "
             "tienen que ver con el estado del cliente o del vendedor, por lo que el lugar pesa más que el producto o la forma de pago.")

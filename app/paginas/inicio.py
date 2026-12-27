@@ -164,7 +164,6 @@ with st.container(key="card_logros", border=True):
 
 # ---------- Filtros ----------
 st.subheader("Explora los datos", anchor=False)
-st.caption("Las cifras y las gráficas de abajo cambian según los filtros que escojas.")
 
 meses_compra = sorted(pedidos["mes_compra"].unique())
 
@@ -217,11 +216,7 @@ with mapa.container(key="card_mapa", border=True, height="stretch"):
     lectura(texto + ".")
 with estados_top.container(key="card_estados", border=True, height="stretch"):
     st.subheader("Estados con más retraso")
-    st.caption("Los diez con el porcentaje más alto.")
     st.plotly_chart(grafica_estados(tabla))
-    if len(por_estado) > 1:
-        lectura(f"En {ESTADOS[peor['estado_cliente']]} el retraso es {peor['retraso'] / total:.1f} veces ".replace(".", ",") +
-                f"el de todos los pedidos, que está en {porcentaje(total)}.")
 
 # ¿Cuándo y qué tan lejos? Meses y distancia
 meses_tabla = meses_desde_2017(tabla)
@@ -230,7 +225,6 @@ distancia = resumir_rangos(tabla, "distancia_km", [0, 100, 500, 1000, 2000, floa
 por_meses, por_distancia = st.columns(2)
 with por_meses.container(key="card_meses", border=True, height="stretch"):
     st.subheader("Retraso por mes")
-    st.caption("Empieza en 2017 porque en 2016 hay muy pocos pedidos.")
     if meses_tabla.empty:
         st.info("Con estos filtros no hay pedidos desde 2017.")
     else:
@@ -243,7 +237,6 @@ with por_meses.container(key="card_meses", border=True, height="stretch"):
                 f"mientras que el más bajo fue {mes_largo(ultimo['mes_compra'])}, con {porcentaje(ultimo['retraso'])}.")
 with por_distancia.container(key="card_distancia", border=True, height="stretch"):
     st.subheader("Retraso según la distancia")
-    st.caption("Distancia en línea recta entre vendedor y cliente.")
     st.plotly_chart(grafica_rangos(distancia, "Distancia (km)"))
     cerca, lejos = distancia.iloc[0], distancia.iloc[-1]
     if len(distancia) > 1:
@@ -267,7 +260,6 @@ with categorias_top.container(key="card_categorias", border=True, height="stretc
                 f"con {porcentaje(top['retraso'].iloc[0])} en {miles(top['pedidos'].iloc[0])} pedidos.")
 with por_plazo.container(key="card_plazo", border=True, height="stretch"):
     st.subheader("Retraso según el plazo prometido")
-    st.caption("Días entre la compra y la fecha prometida.")
     st.plotly_chart(grafica_rangos(plazo, "Plazo (días)"))
     peor_plazo = plazo.loc[plazo["retraso"].idxmax()]
     lectura(f"Los pedidos con plazos de {peor_plazo['rango'].lower()} días son los que más se retrasan, "
