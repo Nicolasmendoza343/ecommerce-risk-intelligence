@@ -1,10 +1,20 @@
-from pathlib import Path
+import json
+import urllib.request
+
 import pandas as pd
 import streamlit as st
 from conexion import leer_gold
 
-# El CSV está al lado de la carpeta del proyecto, no adentro
-CSV_LOCAL = Path(__file__).resolve().parents[2] / "tablero_pedidos.csv"
+# Contornos de los estados de Brasil; cada uno trae su sigla en properties.sigla
+CONTORNOS = "https://raw.githubusercontent.com/codeforamerica/click_that_hood/master/public/data/brazil-states.geojson"
+
+# Cada modelo tiene siempre el mismo color
+COLORES = {
+    "Regresión logística": "#CC0000",
+    "XGBoost": "#7A0000",
+    "Red neuronal": "#F29B9B",
+    "Azar": "#6B7280",
+}
 
 ESTADOS = {
     "AC": "Acre", "AL": "Alagoas", "AM": "Amazonas", "AP": "Amapá", "BA": "Bahía",
@@ -14,16 +24,6 @@ ESTADOS = {
     "RJ": "Río de Janeiro", "RN": "Río Grande del Norte", "RO": "Rondônia", "RR": "Roraima",
     "RS": "Río Grande del Sur", "SC": "Santa Catarina", "SE": "Sergipe", "SP": "São Paulo",
     "TO": "Tocantins",
-}
-
-COORDENADAS = {
-    "AC": (-9.97, -67.81), "AL": (-9.67, -35.74), "AM": (-3.12, -60.02), "AP": (0.03, -51.07),
-    "BA": (-12.97, -38.50), "CE": (-3.73, -38.52), "DF": (-15.78, -47.93), "ES": (-20.32, -40.34),
-    "GO": (-16.68, -49.25), "MA": (-2.53, -44.30), "MG": (-19.92, -43.94), "MS": (-20.47, -54.62),
-    "MT": (-15.60, -56.10), "PA": (-1.46, -48.50), "PB": (-7.12, -34.86), "PE": (-8.05, -34.88),
-    "PI": (-5.09, -42.80), "PR": (-25.43, -49.27), "RJ": (-22.91, -43.17), "RN": (-5.79, -35.21),
-    "RO": (-8.76, -63.90), "RR": (2.82, -60.67), "RS": (-30.03, -51.23), "SC": (-27.60, -48.55),
-    "SE": (-10.91, -37.07), "SP": (-23.55, -46.63), "TO": (-10.18, -48.33),
 }
 
 def nombre_estado(sigla):
@@ -72,12 +72,19 @@ def nombre_categoria(clave):
 
 @st.cache_data(ttl=86400, show_spinner="Cargando pedidos...")
 def cargar_pedidos():
-    if CSV_LOCAL.exists():
-        # En tu computador: lee el archivo
-        pedidos = pd.read_csv(CSV_LOCAL)
-    else:
-        # En internet: lee BigQuery con la llave de los Secrets
-        pedidos = leer_gold("tablero_pedidos")
-
+    pedidos = leer_gold("tablero_pedidos")
     pedidos["mes_compra"] = pd.to_datetime(pedidos["mes_compra"])
     return pedidos
+
+
+@st.cache_data(ttl=86400)
+def distancias_tipicas():
+    """La distancia mediana en km entre cada par (estado del cliente, estado del vendedor) con al menos 5 pedidos."""
+    pares = cargar_pedidos().groupby(["estado_cliente", "estado_vendedor"])["distancia_km"].agg(["median", "size"])
+    return pares.loc[pares["size"] >= 5, "median"].round().to_dict()
+
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def contornos_estados():
+    with urllib.request.urlopen(CONTORNOS, timeout=30) as respuesta:
+        return json.load(respuesta)
