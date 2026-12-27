@@ -12,7 +12,7 @@ ev = cargar_evaluacion()
 st.title("Comparación de los modelos", anchor=False)
 pedidos = f"{ev['pedidos_prueba']:,}".replace(",", ".")
 fecha = pd.to_datetime(ev["inicio_prueba"]).strftime("%d/%m/%Y")
-st.caption(f"Los tres modelos se probaron con {pedidos} pedidos nuevos, comprados desde el {fecha}.")
+st.caption(f"Los tres modelos se probaron con {pedidos} pedidos comprados desde el {fecha}, que no se usaron para entrenarlos.")
 
 momento = elegir_momento("momento_comparacion")
 
@@ -27,8 +27,8 @@ for numero, (columna, nombre) in enumerate(zip(st.columns(3), modelos), start=1)
             st.badge("Recomendado", icon=":material/star:", color="red")
 
 if momento == "al_despachar":
-    st.caption("XGBoost encontró un poco más en esta prueba, pero en la validación empató con la "
-               "regresión logística. Es el candidato para la siguiente versión.")
+    st.caption("En esta prueba XGBoost encontró un poco más de retrasos, aunque en la validación quedó casi igual que la "
+               "regresión logística, por lo que lo dejamos como el modelo de la siguiente versión.")
 
 # ---------- Tabla de métricas ----------
 tabla = pd.DataFrame(ev["detalle"][momento])
@@ -44,14 +44,16 @@ largo = (tabla.loc[principales]
 
 with st.container(key="glosario").expander("**¿Qué significa cada métrica?**", icon=":material/help:"):
     st.markdown("""
-- **ROC-AUC:** qué tan bien separa los pedidos que llegan tarde de los que no. 0,5 es lo mismo que adivinar y 1 es perfecto.
-- **Exactitud balanceada:** el promedio entre el recall de los pedidos que llegan tarde y el de los que llegan a tiempo. Otra vez, 0,5 es adivinar.
-- **Recall:** de cada 100 pedidos que de verdad llegaron tarde, cuántos marcó el modelo.
-- **Precisión:** de los pedidos que marcó, cuántos llegaron tarde de verdad. Sale baja porque casi todos los pedidos llegan a tiempo.
-- **F1:** un solo número que mezcla recall y precisión.
-- **AUC-PR:** parecida a la ROC-AUC, pero más exigente cuando los casos raros, como los retrasos, son pocos.
-- **Pedidos marcados:** qué parte de los pedidos señala el modelo como riesgosos.
-- **Exactitud:** el porcentaje de aciertos en total. Engaña, porque un modelo que dijera «nadie llega tarde» acertaría casi siempre.
+| Métrica | Qué significa |
+|---|---|
+| ROC-AUC | Mide qué tan bien separa el modelo los pedidos que llegan tarde de los que llegan a tiempo, donde 0,5 es igual que el azar y 1 es perfecto. |
+| Exactitud balanceada | Es el promedio entre los aciertos en los pedidos que llegan tarde y los aciertos en los que llegan a tiempo, y también vale 0,5 cuando es igual que el azar. |
+| Recall | Es la parte de los pedidos que llegaron tarde que el modelo alcanzó a marcar. |
+| Precisión | Es la parte de los pedidos marcados que sí llegó tarde, y sale baja debido a que casi todos los pedidos llegan a tiempo. |
+| F1 | Combina el recall y la precisión en un solo número. |
+| AUC-PR | Se parece a la ROC-AUC, aunque es más exigente cuando hay pocos casos, como pasa con los retrasos. |
+| Pedidos marcados | Es la parte de los pedidos que el modelo señala con riesgo de llegar tarde. |
+| Exactitud | Es el porcentaje total de aciertos y puede engañar, ya que un modelo que dijera que ningún pedido llega tarde acertaría casi siempre. |
 """)
 
 LEYENDA = dict(orientation="h", y=1.12, x=0, title=None, entrywidth=150)
@@ -67,7 +69,7 @@ fig.update_yaxes(title=None, showticklabels=False)
 
 with st.container(key="card_barras", border=True):
     st.subheader("Métricas principales", anchor=False)
-    st.caption("Entre más alta la barra, mejor.")
+    st.caption("Entre más alta es la barra, mejor le fue al modelo.")
     st.plotly_chart(fig)
 
 # ---------- Curva ----------
@@ -116,13 +118,13 @@ con_estado = pesos["columna"].str.startswith(("estado_", "mismo_estado")).sum()
 izquierda, derecha = st.columns(2)
 with izquierda.container(key="card_curva", border=True, height="stretch"):
     st.subheader("Cuántos retrasos encuentra cada modelo", anchor=False)
-    st.caption("La línea punteada vertical marca el 20 % de los pedidos, el caso de las tarjetas de arriba.")
+    st.caption("La línea punteada vertical marca el 20 % de los pedidos, que es lo mismo que muestran las tarjetas de arriba.")
     st.plotly_chart(fig_lineas)
-    lectura(f"Revisando el 20 % de los pedidos, los tres encuentran entre {min(en_20):.0f} y {max(en_20):.0f} "
-            "de cada 100 retrasos, y al azar serían 20.")
+    lectura(f"Cuando se revisa el 20 % de los pedidos, los tres modelos encuentran entre {min(en_20):.0f} y {max(en_20):.0f} "
+            "de cada 100 retrasos, mientras que al azar se encontrarían 20.")
 with derecha.container(key="card_pesos", border=True, height="stretch"):
     st.subheader("Qué datos suben el riesgo", anchor=False)
     st.caption("Los diez pesos más grandes de la regresión logística.")
     st.plotly_chart(fig_pesos)
-    lectura(f"El dato que más sube el riesgo es «{pesos['dato'].iloc[-1]}». De los diez pesos más grandes, {con_estado} "
-            "tienen que ver con el estado del cliente o del vendedor, así que el lugar pesa más que el producto o la forma de pago.")
+    lectura(f"El dato que más sube el riesgo es «{pesos['dato'].iloc[-1]}», y {con_estado} de los diez pesos más grandes "
+            "tienen que ver con el estado del cliente o del vendedor, por lo que el lugar pesa más que el producto o la forma de pago.")

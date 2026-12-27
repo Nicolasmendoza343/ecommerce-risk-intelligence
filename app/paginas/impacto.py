@@ -62,7 +62,7 @@ def linea_de_tiempo(dia, al_comprar, al_despachar):
 
 ev = cargar_evaluacion()
 
-st.title("Lo que cambia en logística con el modelo", anchor=False)
+st.title("Cómo ayuda el modelo en la logística", anchor=False)
 pedidos_prueba = f"{ev['pedidos_prueba']:,}".replace(",", ".")
 st.caption(f"Lo medimos con {pedidos_prueba} pedidos de junio a agosto de 2018, que los modelos no vieron al entrenar.")
 momento = elegir_momento("momento_impacto")
@@ -70,7 +70,7 @@ recomendado = ev["recomendado"][momento]
 curvas = ev["curva"][momento]
 
 # ---------- 1. Más retrasos con el mismo equipo ----------
-st.subheader("1. El mismo equipo encuentra más retrasos", anchor=False)
+st.subheader("1. Cuántos retrasos encuentra el equipo", anchor=False)
 with st.container(key="card_revisa", border=True):
     revisa = st.slider("Porcentaje de los pedidos que el equipo alcanza a revisar", 5, 50, 20, step=5, format="%d %%")
 st.caption("Cada cuadro es un retraso, y los de color son los que el equipo alcanza a encontrar.")
@@ -83,13 +83,13 @@ for numero, (columna, (nombre, encontrados)) in enumerate(zip(st.columns(4), tar
         if nombre == recomendado:
             st.badge("Recomendado", icon=":material/star:", color="red")
         st.plotly_chart(cuadros(encontrados, COLORES.get(nombre, COLORES["Azar"])), key=f"cuadros_{numero}")
-lectura(f"Revisando el {revisa} % de los pedidos {MOMENTOS[momento].lower()}, en el orden que da {EN_FRASE[recomendado]}, "
-        f"el equipo encuentra {round(curvas[recomendado][revisa - 1])} de cada 100 retrasos. Al azar encontraría {revisa}.")
+lectura(f"Si el equipo revisa el {revisa} % de los pedidos {MOMENTOS[momento].lower()} en el orden que da {EN_FRASE[recomendado]}, "
+        f"encuentra {round(curvas[recomendado][revisa - 1])} de cada 100 retrasos, mientras que al azar encontraría {revisa}.")
 
 # ---------- 2. Prioridades ----------
-st.subheader("2. Los retrasos se concentran en pocos pedidos", anchor=False)
-st.caption("Cada modelo reparte los pedidos en tres prioridades: alta en rojo, media en amarillo y baja en verde. "
-           "La barra de arriba son los pedidos y la de abajo, los retrasos.")
+st.subheader("2. Cómo quedan repartidas las prioridades", anchor=False)
+st.caption("Cada modelo reparte los pedidos en prioridad alta (rojo), media (amarillo) y baja (verde). "
+           "La barra de arriba muestra los pedidos y la de abajo muestra los retrasos.")
 prioridades = ev["prioridades"][momento]
 for numero, (columna, nombre) in enumerate(zip(st.columns(3), prioridades), start=1):
     alta = prioridades[nombre]["alta"]
@@ -97,7 +97,7 @@ for numero, (columna, nombre) in enumerate(zip(st.columns(3), prioridades), star
         st.subheader(nombre, anchor=False)
         st.plotly_chart(barras_prioridad(prioridades[nombre]), key=f"prioridades_{numero}")
         lectura(f"En prioridad alta queda el {alta['% de los pedidos']:.0f} % de los pedidos, "
-                f"y ahí está el {alta['% de los retrasos']:.0f} % de los retrasos.")
+                f"que reúne el {alta['% de los retrasos']:.0f} % de los retrasos.")
 
 for columna, nivel in zip(st.columns(3), NIVELES):
     tarde = prioridades[recomendado][nivel]["de cada 100, llegan tarde"]
@@ -106,13 +106,13 @@ for columna, nivel in zip(st.columns(3), NIVELES):
                                           f"llegan tarde {'menos de 1' if tarde < 1 else f'{tarde:.0f}'}.")
 
 # ---------- 3. Un pedido de principio a fin ----------
-st.subheader("3. Un pedido, de la compra a la entrega", anchor=False)
+st.subheader("3. Ejemplo de un pedido desde la compra hasta la entrega", anchor=False)
 modelo_despacho = ev["recomendado"]["al_despachar"]
 historia, tiempo = st.columns([1, 1.35])
 with historia.container(key="card_historia", border=True, height="stretch"):
     st.write("Un cliente de Minas Gerais le compra artículos de cama y baño a un vendedor de São Paulo que está a 500 km, "
              f"y la página le promete el pedido en {PROMETIDO} días. El vendedor tiene hasta el día {LIMITE} para llevarlo "
-             "a la transportadora. Mueve el día de entrega y mira cómo cambia la prioridad.")
+             "a la transportadora, y puedes mover el día en que lo entrega para ver cómo cambia la prioridad.")
     dia = st.slider("Día en que el vendedor lo entrega", 1, 16, 8)
     al_comprar = prioridad("al_comprar", ev["recomendado"]["al_comprar"], EJEMPLO)
     al_despachar = prioridad("al_despachar", modelo_despacho, {
@@ -121,7 +121,7 @@ with historia.container(key="card_historia", border=True, height="stretch"):
     atraso = dia - LIMITE
     lectura((f"El vendedor lo entregó {atraso} día{'s' if atraso > 1 else ''} después de su límite"
              if atraso > 0 else "El vendedor lo entregó a tiempo") +
-            f", y al despachar el modelo le da prioridad {al_despachar}. Quedan {PROMETIDO - dia} días para la fecha prometida.")
+            f", por lo que el modelo le da prioridad {al_despachar} en el despacho, cuando faltan {PROMETIDO - dia} días para la fecha prometida.")
 with tiempo.container(key="card_tiempo", border=True, height="stretch"):
     st.subheader("Línea de tiempo del pedido", anchor=False)
     st.plotly_chart(linea_de_tiempo(dia, al_comprar, al_despachar))
